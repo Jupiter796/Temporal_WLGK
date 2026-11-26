@@ -3,7 +3,8 @@ __pycache__/
 *.py[cod]
 
 /data/
-/data_TU/
+/data_TU/*
+!/data_TU/dblp_ct1
 /results/
 /data_generation
 /data_generation/BD/
