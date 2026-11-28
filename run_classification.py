@@ -56,13 +56,25 @@ def load_config(method: str, path: Path | None) -> SWLConfig | TWLConfig | TDWLC
         values = json.loads(path.read_text(encoding="utf-8-sig"))
         if not isinstance(values, dict):
             raise ValueError("--config must contain a JSON object")
+        if isinstance(config, (SWLConfig, TWLConfig)):
+            # Accept legacy settings saved before these fields were removed.
+            values.pop("feature_bins", None)
+            if values.pop("target_window", None) is not None:
+                raise ValueError("Use a fixed num_windows for classification")
+        if isinstance(config, TWLConfig):
+            bin_scale = values.pop("bin_scale", 1.0)
+            if bin_scale != 1.0:
+                if not math.isfinite(bin_scale) or bin_scale <= 0:
+                    raise ValueError("bin_scale must be finite and positive")
+                bin_size = values.get("bin_size")
+                if bin_size is None:
+                    raise ValueError("bin_scale requires an explicit bin_size")
+                values["bin_size"] = bin_size * bin_scale
         # Accept older TDWL config files that explicitly set the former default.
         if isinstance(config, TDWLConfig) and values.get("psd_policy") == "none":
             del values["psd_policy"]
         config = replace(config, **values)
     # The full Gram matrix can be shared across folds with fixed kernel parameters.
-    if isinstance(config, (SWLConfig, TWLConfig)) and config.target_window is not None:
-        raise ValueError("Use a fixed num_windows for classification")
     if isinstance(config, SWLConfig) and config.sigma is None:
         raise ValueError("Use a fixed, positive sigma for SWL classification")
     return config

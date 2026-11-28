@@ -115,7 +115,6 @@ def _initial_labels(
     num_nodes: int,
     window_start: float,
     source: InitialLabelSource,
-    feature_bins: int,
 ) -> List[str]:
     """Return ``ell_v^(0,i)`` for every node of one window."""
     if source == "features":
@@ -184,9 +183,7 @@ def _graph_labels(
             num_bins=window_parameters.num_bins, bin_size=window_parameters.bin_size,
             undirected=config.undirected,
         )
-        current = _initial_labels(
-            records, features, num_nodes, start, source, config.feature_bins
-        )
+        current = _initial_labels(records, features, num_nodes, start, source)
         levels: List[Tuple[str, ...]] = [tuple(current)]
         for _ in range(config.iterations):
             current = [
@@ -222,9 +219,8 @@ def windowed_labels(
         Entry [u, t] is node u's categorical label at absolute timestamp t.
         Each window initializes from column floor(window_start).
 
-    Fixed stage and bin settings apply to all graphs. When a target duration
-    is configured, ``window_parameters`` can carry the count resolved on a
-    separate training collection.
+    Fixed stage and bin settings apply to all graphs. Pass ``window_parameters``
+    to reuse resolved settings across calls.
     """
     resolved = TWLConfig() if config is None else config
     graph_list = list(graphs)

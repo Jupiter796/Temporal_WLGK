@@ -27,10 +27,8 @@ class TWLConfig:
     window: float | None = None
     stride: float | None = None
     bin_size: float | None = None
-    target_window: float | None = None
     num_windows: int | None = None
     overlap: float = 0.48
-    bin_scale: float = 1.0
     # --- temporal WL refinement --------------------------------------
     iterations: int = 1
     # --- n-gram label comparison -------------------------------------
@@ -39,7 +37,6 @@ class TWLConfig:
     normalize: bool = True
     # --- initial labels ``ell_v^(0,i)`` ---------------------------------
     initial_label_source: InitialLabelSource = "auto"
-    feature_bins: int = 2
     # --- edge handling ---------------------------------------------------
     undirected: bool = True
     dedup_edges: bool = True
@@ -48,14 +45,10 @@ class TWLConfig:
     num_bins: int | None = None
 
     def __post_init__(self) -> None:
-        for name in ("window", "stride", "bin_size", "target_window"):
+        for name in ("window", "stride", "bin_size"):
             value = getattr(self, name)
             if value is not None and (not math.isfinite(value) or value <= 0):
                 raise ValueError(f"{name} must be finite and positive when set")
-        if not math.isfinite(self.bin_scale) or self.bin_scale <= 0:
-            raise ValueError("bin_scale must be finite and positive")
-        if self.bin_size is None and self.bin_scale != 1:
-            raise ValueError("bin_scale requires an explicit bin_size")
         if self.window is not None:
             if not 0 <= self.overlap < 1:
                 raise ValueError("absolute window overlap must be in [0, 1)")
@@ -74,16 +67,12 @@ class TWLConfig:
             raise ValueError("choose either num_bins or the legacy bin_size")
         if self.stride is not None and self.window is None:
             raise ValueError("legacy stride requires an explicit window")
-        if self.window is not None and (self.target_window is not None or self.num_windows is not None):
-            raise ValueError("legacy window cannot be combined with target_window or num_windows")
-        if self.target_window is not None and self.num_windows is not None:
-            raise ValueError("choose either num_windows or the legacy target_window")
+        if self.window is not None and self.num_windows is not None:
+            raise ValueError("legacy window cannot be combined with num_windows")
         if self.iterations < 0:
             raise ValueError("iterations must be non-negative")
         if self.ngram < 1:
             raise ValueError("ngram must be at least 1")
-        if self.feature_bins < 1:
-            raise ValueError("feature_bins must be at least 1")
         if self.initial_label_source not in ("auto", "timed-labels", "features", "constant"):
             raise ValueError(
                 "initial_label_source must be 'auto', 'timed-labels', 'features' or 'constant'"

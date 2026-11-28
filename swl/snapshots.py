@@ -47,8 +47,6 @@ class Snapshot:
 class SWLWindowParameters:
     """A shared stage grid specification, with optional legacy window settings."""
 
-    max_lifespan: float | None
-    target_window: float | None
     num_windows: int | None
     overlap: float
     window: float | None = None
@@ -65,23 +63,19 @@ class SWLWindowParameters:
 def fit_window_parameters(
     reference_graphs: Iterable[Any], config: SWLConfig | None = None,
 ) -> SWLWindowParameters:
-    """Resolve the shared stage parameters, fitting only for a target duration."""
+    """Resolve the shared stage settings from the configuration.
+
+    ``reference_graphs`` is accepted for compatibility with earlier callers.
+    """
     resolved = SWLConfig() if config is None else config
     if resolved.window is not None:
         stride = resolved.stride or (1 - resolved.overlap) * resolved.window
-        return SWLWindowParameters(None, None, None, resolved.overlap, resolved.window, stride)
+        return SWLWindowParameters(
+            num_windows=None, overlap=resolved.overlap, window=resolved.window, stride=stride,
+        )
 
-    maximum = None
-    target = resolved.target_window
     count = resolved.num_windows or DEFAULT_STAGE_COUNT
-    if target is not None and resolved.num_windows is None:
-        maximum = 0.0
-        for graph in reference_graphs:
-            times = [t for _, _, t in _graph_edges(graph)]
-            if times:
-                maximum = max(maximum, float(max(times) - min(times)))
-        count = 1 + math.ceil(max(0.0, maximum - target) / ((1 - resolved.overlap) * target))
-    return SWLWindowParameters(maximum, target, count, resolved.overlap)
+    return SWLWindowParameters(num_windows=count, overlap=resolved.overlap)
 
 
 def resolve_window_parameters(
@@ -89,12 +83,9 @@ def resolve_window_parameters(
     config: SWLConfig | None = None,
 ) -> Tuple[float, float]:
     """Return the stage duration and stride for a graph of lifespan t_max."""
-    from types import SimpleNamespace
-
     if not math.isfinite(t_max) or t_max < 0:
         raise ValueError("reference lifespan must be finite and non-negative")
-    reference = SimpleNamespace(edges=[(0, 0, 0), (0, 0, t_max)])
-    return fit_window_parameters([reference], config).graph_window_parameters(t_max)
+    return fit_window_parameters((), config).graph_window_parameters(t_max)
 
 
 def _graph_edges(graph: Any) -> List[Tuple[int, int, float]]:
