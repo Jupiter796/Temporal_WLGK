@@ -1,0 +1,9 @@
+{
+  "num_windows": 15,
+  "overlap": 0.5,
+  "iterations": 2,
+  "ngram": 10,
+  "normalize": true,
+  "use_ngram": true,
+  "num_bins": 2
+}

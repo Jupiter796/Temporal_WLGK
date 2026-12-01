@@ -31,10 +31,6 @@ def _refine(parent: str, neighbor_labels: Sequence[str]) -> str:
 
 def snapshot_wl_features(snapshot: Snapshot, iterations: int) -> FeatureMap:
     """Return ``phi_WL(G^(i))``: the number of nodes carrying ``(h, label)``.
-
-    The refinement is the classical WL step over the static snapshot
-    (``HASH`` of the previous label and the sorted neighbour labels), run for
-    ``h = 1..iterations``; the map also contains the initial labels ``h = 0``.
     """
     if iterations < 0:
         raise ValueError("iterations must be non-negative")

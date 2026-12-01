@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
-from dataclasses import asdict, replace
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent
 DEFAULTS = {
     "swl": SWLConfig(),
     "twl": TWLConfig(),
-    "tdwl": TDWLConfig(iterations=3, gamma=0.5, sinkhorn=False),
+    "tdwl": TDWLConfig(),
 }
 
 
@@ -122,7 +122,6 @@ def main() -> None:
         "dataset": data_dir.name,
         "source": args.source,
         "method": args.method,
-        "config": asdict(config),
         "classifier": "KSVM" if krein else "SVM",
         "folds": args.folds,
         "seed": args.seed,

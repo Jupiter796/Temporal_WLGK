@@ -1,13 +1,10 @@
 /.venv/
 __pycache__/
-/.idea/
+.idea/
 *.py[cod]
 
 /data/
-/data_TU/*
-!/data_TU/dblp_ct1
 /results/
-/data_generation
 /data_generation/BD/
 /data_generation/DI/
 /data_generation/PD/

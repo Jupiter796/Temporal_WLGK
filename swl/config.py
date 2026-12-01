@@ -37,8 +37,6 @@ class SWLConfig:
         if self.window is not None:
             if not 0 <= self.overlap < 1:
                 raise ValueError("legacy window overlap must be in [0, 1)")
-        elif not 0 < self.overlap < 0.5:
-            raise ValueError("stage overlap must be in (0, 0.5)")
         if self.num_windows is not None and (
             isinstance(self.num_windows, bool) or not isinstance(self.num_windows, int)
             or self.num_windows < 1

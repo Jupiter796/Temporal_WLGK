@@ -1,0 +1,12 @@
+{
+  "iterations": 2,
+  "time_dim": 6,
+  "eta": 0.1,
+  "rho": 0.5,
+  "epsilon": 1,
+  "gamma": 0.5,
+  "feature_source": "auto",
+  "feature_dim": 105,
+  "device": "cpu",
+  "n_jobs": 4
+}

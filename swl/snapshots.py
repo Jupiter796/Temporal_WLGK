@@ -165,12 +165,7 @@ def build_snapshots(
     node_features: Any = None,
     window_parameters: SWLWindowParameters | None = None,
 ) -> List[Snapshot]:
-    """Build the edge-induced snapshots on this graph's observed lifespan.
-
-    Bounds are inclusive. Repeated interactions between the same endpoints
-    contribute one static edge. If supplied, the N-by-T dynamic label matrix
-    is read at floor(stage_start) for each active node.
-    """
+    """Build the edge-induced snapshots on this graph's observed lifespan."""
     resolved = SWLConfig() if config is None else config
     edges = _graph_edges(graph)
     if resolved.undirected and resolved.dedup_edges:

@@ -93,13 +93,7 @@ def resolve_initial_features(
     *,
     degrees: torch.Tensor | None = None,
 ) -> torch.Tensor:
-    """Return the attribute block of the initial state for one graph.
-
-    ``config.feature_source`` selects the encoding.  ``"auto"`` prefers an
-    explicitly supplied feature matrix, then the TU time-indicator encoding, and
-    falls back to temporal degrees when neither is available. Precomputed
-    ``degrees`` use the same interactions as the propagation index.
-    """
+    """Return the attribute block of the initial state for one graph."""
     node_count = _num_nodes(graph) if degrees is None else len(degrees)
     source = config.feature_source
 

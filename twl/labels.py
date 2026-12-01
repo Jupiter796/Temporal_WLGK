@@ -17,13 +17,7 @@ from .windows import TWLWindowParameters, _prepare_edges, _window_neighborhoods,
 
 @dataclass(frozen=True)
 class GraphTemporalLabels:
-    """Temporal WL labels of one graph.
-
-    ``labels[i][h][v]`` is ``ell_v^(h,i)``: the label of node ``v`` in window
-    ``i`` at refinement iteration ``h``, with ``h = 0`` the initial label.  The
-    container is only a convenience for callers that want to inspect or cache
-    the labels; the feature map itself is built from :meth:`iter_labels`.
-    """
+    """Temporal WL labels of one graph."""
 
     windows: Tuple[Tuple[float, float], ...]
     labels: Tuple[Tuple[Tuple[str, ...], ...], ...]
@@ -204,24 +198,7 @@ def windowed_labels(
     node_features: Sequence[Any] | None = None,
     window_parameters: TWLWindowParameters | None = None,
 ) -> List[GraphTemporalLabels]:
-    """Return the temporal WL labels of every graph.
-
-    Parameters
-    ----------
-    graphs:
-        Temporal graphs exposing ``edges`` (dicts, ``TemporalEdge`` objects or
-        ``(u, v, t)`` tuples) and either ``get_num_nodes()`` or
-        ``timed_node_labels``.
-    config:
-        :class:`TWLConfig`; the paper defaults are used when omitted.
-    node_features:
-        Optional per-graph ``(num_nodes, num_timestamps)`` dynamic label matrices.
-        Entry [u, t] is node u's categorical label at absolute timestamp t.
-        Each window initializes from column floor(window_start).
-
-    Fixed stage and bin settings apply to all graphs. Pass ``window_parameters``
-    to reuse resolved settings across calls.
-    """
+    """Return the temporal WL labels of every graph."""
     resolved = TWLConfig() if config is None else config
     graph_list = list(graphs)
     if node_features is not None and len(node_features) != len(graph_list):

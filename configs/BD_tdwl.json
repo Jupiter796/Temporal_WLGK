@@ -1,0 +1,10 @@
+{
+  "iterations": 2,
+  "undirected": true,
+  "time_dim": 6,
+  "eta": 0.1,
+  "rho": 0.5,
+  "cost_metric": "euclidean",
+  "epsilon": 1,
+  "gamma": 3
+}

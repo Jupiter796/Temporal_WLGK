@@ -1,14 +1,4 @@
-"""Temporal Distributional Weisfeiler-Lehman (TDWL) kernel.
-
-Section 6 uses chronological propagation of joint attribute and time states,
-degree-weighted node distributions and a Gaussian RBF of the transport cost.
-
-Typical use::
-
-    from tdwl import TDWLConfig, tdwl_kernel_matrix
-
-    kernel, distances = tdwl_kernel_matrix(graphs, TDWLConfig(gamma=0.1))
-"""
+"""Temporal Distributional Weisfeiler-Lehman (TDWL) kernel."""
 
 from tdwl.config import TDWLConfig
 from tdwl.features import (

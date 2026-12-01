@@ -1,6 +1,7 @@
 numpy==1.26.4
-scipy==1.11.1
+scipy==1.15.2
 networkx==3.3
 scikit-learn==1.6.1
+joblib==1.4.2
 POT==0.9.5
 torch==2.4.0

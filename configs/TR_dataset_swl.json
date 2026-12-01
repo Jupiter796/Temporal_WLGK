@@ -1,0 +1,8 @@
+{
+  "wl_iterations": 2,
+  "beta": 0.5,
+  "sigma": 2,
+  "normalize": true,
+  "num_windows": 10,
+  "overlap": 0.25
+}

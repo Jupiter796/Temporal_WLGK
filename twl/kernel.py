@@ -50,6 +50,8 @@ def twl_kernel_matrix(
         graphs, resolved, node_features=node_features, labels=labels,
         window_parameters=window_parameters,
     )
+    if not resolved.use_ngram:
+        matrix = matrix[:,1:]
     kernel = np.asarray((matrix @ matrix.T).todense(), dtype=float)
     normalized = resolved.normalize if normalize is None else bool(normalize)
     if normalized:

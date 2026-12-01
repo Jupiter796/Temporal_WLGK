@@ -7,6 +7,7 @@ from typing import Sequence
 
 import numpy as np
 import torch
+from joblib import Parallel, delayed
 
 from common.ot import cost_matrix, wasserstein_distance
 from tdwl.config import TDWLConfig
@@ -57,10 +58,28 @@ def pairwise_distances(
     """Return costs for all pairs, including the Sinkhorn self-transport costs."""
     count = len(distributions)
     distances = np.zeros((count, count), dtype=float)
-    for i, source in enumerate(distributions):
-        if config.progress:
-            print(f"TDWL transport {i + 1}/{count}")
+
+    def compute_row(i: int) -> tuple[int, int, np.ndarray]:
+        source = distributions[i]
         first = i if config.sinkhorn else i + 1
-        for j in range(first, count):
-            distances[i, j] = distances[j, i] = distribution_distance(source, distributions[j], config)
+        row = np.fromiter(
+            (distribution_distance(source, distributions[j], config) for j in range(first, count)),
+            dtype=float,
+            count=count - first,
+        )
+        return i, first, row
+
+    row_indices = range(count)
+    if config.n_jobs == 1 or count < 2:
+        rows = map(compute_row, row_indices)
+    else:
+        rows = Parallel(
+            n_jobs=config.n_jobs, backend="threading", return_as="generator_unordered",
+        )(delayed(compute_row)(i) for i in row_indices)
+
+    for completed, (i, first, row) in enumerate(rows, start=1):
+        distances[i, first:] = row
+        distances[first:, i] = row
+        if config.progress:
+            print(f"TDWL transport {completed}/{count}")
     return distances

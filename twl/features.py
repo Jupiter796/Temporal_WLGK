@@ -24,11 +24,7 @@ def _ngrams(label: str, n: int) -> Iterator[str]:
 
 
 def ngram_kernel(a: str, b: str, n: int = 3) -> float:
-    """Return ``k_ng(a, b) = <phi(a), phi(b)>``.
-
-    ``phi`` is the character ``n``-gram frequency vector of the label, so the
-    kernel is ``sum_g c_g(a) c_g(b)`` over the shared n-grams.
-    """
+    """Return ``k_ng(a, b) = <phi(a), phi(b)>``."""
     if n < 1:
         raise ValueError("n must be at least 1")
     left = _ngram_counts(a, n)
@@ -53,15 +49,7 @@ def _feature_matrix(
     n: int,
     use_ngram: bool = True,
 ) -> Tuple[sparse.csr_matrix, List[str]]:
-    """Build sparse counts of n-grams or complete labels.
-
-    The vocabulary is collected once over the whole dataset. The returned
-    columns are sorted lexicographically, which
-    makes the layout independent of the graph order and of the node order.
-    With ``use_ngram=False``, each column is a complete label and its count
-    implements the graph-level sum of indicator comparisons 1{a == b} over
-    refined labels only (h=1,...,H). N-gram mode still includes h=0.
-    """
+    """Build sparse counts of n-grams or complete labels."""
     index: Dict[str, int] = {}
     rows: List[int] = []
     columns: List[int] = []
@@ -101,11 +89,7 @@ def ngram_feature_matrix(
     labels: Sequence[GraphTemporalLabels] | None = None,
     window_parameters: TWLWindowParameters | None = None,
 ) -> Tuple[sparse.csr_matrix, List[str]]:
-    """Return ``(M, vocabulary)``, the configured graph-level feature map.
-
-    Row ``i`` of ``M`` is ``Phi_TWL(G_i) = sum_h sum_i sum_v phi(ell_v^(h,i))``
-    over the shared character n-gram vocabulary, so that ``K_TWL = M @ M.T``.
-    """
+    """Return ``(M, vocabulary)``, the configured graph-level feature map."""
     resolved = TWLConfig() if config is None else config
     graph_list = list(graphs)
     if labels is None:

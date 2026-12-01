@@ -1,0 +1,8 @@
+{
+  "iterations": 2,
+  "alpha": 0.5,
+  "beta": 0.5,
+  "epsilon": 1,
+  "gamma": 0.5,
+  "progress": true
+}

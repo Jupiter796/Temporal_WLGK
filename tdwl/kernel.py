@@ -45,26 +45,7 @@ def tdwl_kernel_matrix(
     feature_matrices: Sequence[np.ndarray | torch.Tensor] | None = None,
     return_distributions: bool = False,
 ) -> tuple[np.ndarray, np.ndarray] | tuple[np.ndarray, np.ndarray, list[NodeDistribution]]:
-    """Compute the TDWL kernel matrix of a dataset of temporal graphs.
-
-    Parameters
-    ----------
-    graphs:
-        Temporal graphs exposing ``edges`` and either ``get_num_nodes()`` or
-        ``num_nodes``.
-    config:
-        :class:`tdwl.config.TDWLConfig`; the paper defaults are used when omitted.
-    feature_matrices:
-        Optional dense node-feature matrices, one per graph, for datasets with
-        continuous node attributes.
-    return_distributions:
-        When ``True`` the per-graph node distributions are returned as a third
-        value, which avoids recomputing them for downstream analysis.
-
-    Returns
-    -------
-    ``(kernel, distances)`` or ``(kernel, distances, distributions)``.
-    """
+    """Compute the TDWL kernel matrix of a dataset of temporal graphs."""
     resolved = TDWLConfig() if config is None else config
     distributions = embed_graphs(graphs, resolved, feature_matrices=feature_matrices)
     kernel, distances = kernel_from_distributions(distributions, resolved)

@@ -9,39 +9,26 @@ from typing import Any, Literal
 #: Source of the categorical labels at each window start.
 InitialLabelSource = Literal["auto", "timed-labels", "features", "constant"]
 
-DEFAULT_STAGE_COUNT = 18
+DEFAULT_STAGE_COUNT = 20
 DEFAULT_NUM_BINS = 2
 
 
 @dataclass(frozen=True)
 class TWLConfig:
-    """TWL hyperparameters.
+    """TWL hyperparameters."""
 
-    ``num_windows`` and ``num_bins`` set k and delta. Their defaults are
-    ``DEFAULT_STAGE_COUNT`` and ``DEFAULT_NUM_BINS``. ``iterations`` is H and
-    ``ngram`` is s. The exact-label ablation counts complete labels at
-    h=1,...,H. The n-gram feature map includes h=0.
-    """
-
-    # --- temporal windowing ------------------------------------
     window: float | None = None
     stride: float | None = None
     bin_size: float | None = None
     num_windows: int | None = None
-    overlap: float = 0.48
-    # --- temporal WL refinement --------------------------------------
-    iterations: int = 1
-    # --- n-gram label comparison -------------------------------------
-    ngram: int = 10
-    # --- kernel construction -----------------------------------------
+    overlap: float = 0.8
+    iterations: int = 2
+    ngram: int = 12
     normalize: bool = True
-    # --- initial labels ``ell_v^(0,i)`` ---------------------------------
     initial_label_source: InitialLabelSource = "auto"
-    # --- edge handling ---------------------------------------------------
     undirected: bool = True
     dedup_edges: bool = True
-    # --- optional soft label comparison ----------------------------------
-    use_ngram: bool = True
+    use_ngram: bool = False
     num_bins: int | None = None
 
     def __post_init__(self) -> None:
@@ -52,8 +39,6 @@ class TWLConfig:
         if self.window is not None:
             if not 0 <= self.overlap < 1:
                 raise ValueError("absolute window overlap must be in [0, 1)")
-        elif not 0 < self.overlap < 0.5:
-            raise ValueError("stage overlap must be in (0, 0.5)")
         if self.num_windows is not None and (
             isinstance(self.num_windows, bool) or not isinstance(self.num_windows, int)
             or self.num_windows < 1

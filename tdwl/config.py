@@ -24,7 +24,7 @@ FeatureSource = Literal["auto", "time-indicator", "matrix", "degree", "constant"
 @dataclass(frozen=True)
 class TDWLConfig:
     """Hyperparameters and switches of the TDWL kernel."""
-    iterations: int = 3
+    iterations: int = 2
     alpha: float = 0.5
     beta: float = 0.5
     undirected: bool = True
@@ -39,14 +39,17 @@ class TDWLConfig:
     sinkhorn_iterations: int = 2000
     sinkhorn_method: str = "sinkhorn"
     include_entropy: bool = False
-    gamma: float = 0.1
+    gamma: float = 0.5
     feature_source: FeatureSource = "auto"
     feature_dim: int = 105
     device: str = "cpu"
     dedup_edges: bool = True
-    progress: bool = True
+    progress: bool = False
+    n_jobs: int = 4
 
     def __post_init__(self) -> None:
+        if isinstance(self.n_jobs, bool) or not isinstance(self.n_jobs, int) or self.n_jobs == 0:
+            raise ValueError("n_jobs must be a non-zero integer")
         if self.iterations < 0:
             raise ValueError("iterations must be non-negative")
         if self.alpha < 0 or self.beta < 0:
